@@ -3,41 +3,48 @@
   <img src="images/logo.png" alt="โลโก้" width="200">
 </p>
 
-OneBox Migrate CLI เป็น command-line tool ที่ออกแบบมาเพื่ออำนวนความสะดวกในการถ่ายโอนไฟล์จำนวนมากไปยัง OneBox คู่มือนี้จะช่วยให้คุณดาวน์โหลด ติดตั้ง และใช้งาน OneBox Migrate CLI ได้อย่างมีประสิทธิภาพ
+OneBox Migrate CLI เป็น command-line tool ที่ออกแบบมาเพื่ออำนวยความสะดวกในการถ่ายโอนไฟล์จำนวนมากไปยัง OneBox คู่มือนี้จะช่วยให้คุณดาวน์โหลด ติดตั้ง และใช้งาน OneBox Migrate CLI ได้อย่างมีประสิทธิภาพ
 
 
 ## สารบัญ
-- [การติดตั้ง OneBox Migrate CLI บน windows](#การติดตั้ง-OneBox-Migrate-CLI-บน-windows)
+- [การติดตั้งบน Windows](#การติดตั้งบน-windows)
 - [เริ่มต้นใช้งาน (Setup)](#เริ่มต้นใช้งาน-setup)
-- [คำสั่งทั้งหมด](#คำสั่งทั้งหมด)
-  - [migrate version](#migrate-version)
-  - [migrate show-paths](#migrate-show-paths)
-  - [migrate set-domain](#migrate-set-domain)
-  - [migrate domain](#migrate-domain)
-  - [migrate login-token](#migrate-login-token)
-  - [migrate logout](#migrate-logout)
-  - [migrate select-account](#migrate-select-account)
-  - [migrate account-info](#migrate-account-info)
-  - [migrate test-network](#migrate-test-network)
-  - [migrate alert](#migrate-alert)
-  - [migrate push](#migrate-push)
-  - [migrate clear-log](#migrate-clear-log)
-- [การแจ้งเตือน (Alert)](#การแจ้งเตือน-alert)
+- [ใช้งานแบบง่ายด้วยไฟล์ .bat](#ใช้งานแบบง่ายด้วยไฟล์-bat)
+- [ตั้งให้รันอัตโนมัติ (Task Scheduler)](#ตั้งให้รันอัตโนมัติ-task-scheduler)
+- [คำสั่ง push](#คำสั่ง-push)
+- [คำสั่งอื่น](#คำสั่งอื่น)
+- [การแจ้งเตือนทางอีเมล (Alert)](#การแจ้งเตือนทางอีเมล-alert)
 - [ปัญหาที่พบบ่อย (Troubleshooting)](#ปัญหาที่พบบ่อย-troubleshooting)
 
 
-## การติดตั้ง OneBox Migrate CLI บน windows
+## การติดตั้งบน Windows
 
-### 1. download ไฟล์โปรแกรม onebox.exe 
+### 1. ดาวน์โหลด
 
 สำหรับผู้ใช้งาน OneBox ทั้ง STD และ Dedicated
 
-[คลิกเพื่อ download migrate.exe](https://github.com/thanaponrodphai/onebox-migrate-cli/releases/download/v2.0.1/migrate.exe)
+[คลิกเพื่อดาวน์โหลด migrate_cli.zip](https://github.com/thanaponrodphai/onebox-migrate-cli/releases/download/v2.1.1/migrate_cli.zip)
+
+### 2. แตกไฟล์
+
+แตก zip ไว้ในโฟลเดอร์ที่ต้องการ (ควรเป็นไดรฟ์ในเครื่องที่มีพื้นที่ว่าง เช่น `D:\onebox-migrate`) ใน zip มี:
+
+| ไฟล์ | ใช้ทำอะไร |
+|---|---|
+| `migrate.exe` | ตัวโปรแกรม |
+| `folders.txt` | **ไฟล์ที่ต้องแก้** ใส่โฟลเดอร์ที่ต้องการอัป |
+| `migrate.bat` | อัปโหลดครั้งแรก |
+| `recheck.bat` | รอบปกติ อัปไฟล์ใหม่และไฟล์ที่แก้ไข |
+| `verify.bat` | ตรวจสอบอย่างเดียว ออกรายงาน CSV ไม่อัปโหลด |
+| `onebox-run.bat` | ตัวกลางที่ 3 ไฟล์ข้างบนเรียกใช้ ไม่ต้องแก้ |
+
+ไฟล์ทั้งหมดต้องอยู่โฟลเดอร์เดียวกัน
 
 
 ## เริ่มต้นใช้งาน (Setup)
 
-ก่อนใช้งานคำสั่ง upload ต้องตั้งค่า 2 อย่างนี้ก่อน ตามลำดับ:
+ทำครั้งเดียวต่อเครื่องต่อผู้ใช้ Windows เปิด Command Prompt หรือ PowerShell ในโฟลเดอร์ที่แตกไฟล์ไว้
+(ใน PowerShell ให้พิมพ์ `.\migrate` แทน `migrate`)
 
 ### ขั้นตอนที่ 1 — ตั้งค่า domain
 
@@ -45,13 +52,7 @@ OneBox Migrate CLI เป็น command-line tool ที่ออกแบบม
 migrate set-domain
 ```
 
-โปรแกรมจะถามหา domain ของ OneBox (ต้องขึ้นต้นด้วย `http://` หรือ `https://` เท่านั้น ห้ามเว้นว่าง)
-
-ดู domain ที่ตั้งไว้ปัจจุบันได้ด้วย:
-
-```
-migrate domain
-```
+ใส่ domain ของ OneBox (ต้องขึ้นต้นด้วย `http://` หรือ `https://` ห้ามเว้นว่าง) ดูค่าที่ตั้งไว้ด้วย `migrate domain`
 
 ### ขั้นตอนที่ 2 — login ด้วย token
 
@@ -59,191 +60,233 @@ migrate domain
 migrate login-token
 ```
 
-ต้องตั้ง domain ไว้ก่อนแล้ว ไม่งั้นจะขึ้น `Please Enter Domain` โปรแกรมจะถาม `Enter Token:` ใส่ token ที่ได้จากระบบ OneBox แล้วกด Enter
+ต้องตั้ง domain ก่อน ไม่งั้นจะขึ้น `Please Enter Domain` เมื่อถาม `Enter Token:` ให้ใส่ token ที่ได้จากระบบ OneBox
 
-ผลลัพธ์: `Login successful` หรือ `Login failed`
-
-### ขั้นตอนที่ 3 — เลือกบัญชี (account)
+### ขั้นตอนที่ 3 — เลือกบัญชี
 
 ```
 migrate select-account
-```
-
-เลือกระหว่างบัญชี Personal หรือ Organization ที่มีสิทธิ์ ถ้ายังไม่ login จะขึ้น `Please login.`
-
-ตรวจสอบว่าเลือกถูกบัญชีด้วย:
-
-```
 migrate account-info
 ```
 
-จะแสดงชื่อ, account ID, ประเภทบัญชี, พื้นที่จัดเก็บทั้งหมด/ใช้ไปแล้ว/เหลือ
+เลือกบัญชี Personal หรือ Organization แล้วใช้ `account-info` ตรวจว่าเลือกถูกบัญชี
 
-
-## คำสั่งทั้งหมด
-
-### migrate version
-
-แสดงเวอร์ชันของโปรแกรมและ environment ที่ build มา
-
-```
-migrate version
-```
-
-ตัวอย่างผลลัพธ์: `OneBox: 2.0.4 ENV: prd`
-
-### migrate show-paths
-
-แสดง path ของไฟล์ config/database และไฟล์ log ที่โปรแกรมใช้เก็บข้อมูลในเครื่อง มีประโยชน์เวลาต้องส่ง log ให้ทีมช่วย debug
-
-```
-migrate show-paths
-```
-
-### migrate set-domain
-
-ตั้งค่า domain ของ OneBox ที่จะเชื่อมต่อ (ดู [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน-setup))
-
-### migrate domain
-
-แสดง domain ปัจจุบันที่ตั้งไว้
-
-### migrate login-token
-
-Login เข้าระบบด้วย token (ดู [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน-setup))
-
-### migrate logout
-
-ออกจากระบบ ล้างข้อมูล session, account, business, alert, domain ที่เก็บไว้ในเครื่องทั้งหมด
-
-```
-migrate logout
-```
-
-ผลลัพธ์: `Logout successful` หรือ `Logout failed`
-
-> ⚠️ หลัง logout ต้องตั้งค่า domain และ login ใหม่ทั้งหมดถึงจะใช้งานต่อได้
-
-### migrate select-account
-
-เลือกบัญชีที่จะใช้ upload (ดู [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน-setup)) ต้อง login ก่อน ไม่งั้นขึ้น `Please login.`
-
-### migrate account-info
-
-แสดงข้อมูลบัญชีที่เลือกอยู่ปัจจุบัน (ชื่อ, ID, ประเภท, พื้นที่จัดเก็บ)
-
-Error ที่อาจเจอ:
-- `Please Select Account.` — ยังไม่ได้เลือกบัญชี ให้รัน `migrate select-account` ก่อน
-- `Failed to find account.` — บัญชีที่เลือกไว้หาไม่เจอในระบบ (อาจถูกลบ/เปลี่ยนสิทธิ์)
-- `Storage: failed to get data` — ดึงข้อมูลพื้นที่จัดเก็บจากเซิร์ฟเวอร์ไม่สำเร็จ
-
-### migrate test-network
-
-ตรวจสอบว่าเครื่องเชื่อมต่อกับ OneBox backend ได้ครบทุกจุดหรือไม่ (OneBox server, S3 zones, OneID, log server) เหมาะใช้ตรวจก่อนเริ่ม upload จำนวนมาก หรือใช้ debug ตอน push ล้มเหลว
+### ขั้นตอนที่ 4 — ตรวจการเชื่อมต่อ
 
 ```
 migrate test-network
 ```
 
-ผลลัพธ์แสดงเป็นรายชื่อ endpoint พร้อมสถานะ ✅ (เชื่อมต่อได้) หรือ ❌ (เชื่อมต่อไม่ได้)
+ทุกรายการควรขึ้น ✅ ก่อนเริ่มอัปโหลดจำนวนมาก
 
-### migrate alert
 
-ตั้งค่าการแจ้งเตือนผ่าน LINE Notify หรือ Webhook เมื่อมีการ upload เกิดขึ้น ดูรายละเอียดที่ [การแจ้งเตือน (Alert)](#การแจ้งเตือน-alert)
+## ใช้งานแบบง่ายด้วยไฟล์ .bat
 
-### migrate push
+### 1. แก้ `folders.txt`
 
-คำสั่งหลักสำหรับอัปโหลด/ถ่ายโอนไฟล์ขึ้น OneBox
+ใส่โฟลเดอร์บรรทัดละ 1 โฟลเดอร์ บรรทัดที่ขึ้นต้นด้วย `#` จะไม่ถูกอ่าน เซฟเป็น UTF-8
 
 ```
-migrate push -p <pattern> [flags]
+D:\Data
+D:\Data|Branch\Data
+D:\
+\\server\share\Scan|Branch\Scan
+E:\Department\*|Branch\Department
 ```
 
-**flags หลัก:**
-
-| Flag | คำอธิบาย |
+| รูปแบบ | ความหมาย |
 |---|---|
-| `-p, --pattern` | **(จำเป็น)** รูปแบบการทำงาน: `migrate`, `recheck-migrate`, `master-report`, `save-file` |
-| `--path` | path โฟลเดอร์/ไฟล์ต้นทางที่จะ upload |
-| `--log-file` | path ไฟล์ log ที่ต้องการให้บันทึก |
-| `--thread` | จำนวน thread ที่ใช้ upload พร้อมกัน (0 = อัปโหลดทีละไฟล์แบบ single-thread, มากกว่า 0 = ใช้ multi-thread แบบแบ่ง chunk) |
-| `--chunk-dir` | โฟลเดอร์เก็บไฟล์ chunk ชั่วคราว **(จำเป็นถ้าตั้ง `--thread` มากกว่า 0)** |
-| `--db-path` | ใช้ database คนละไฟล์จาก default |
-| `--days` | กรองเฉพาะไฟล์ที่แก้ไขภายใน N วันล่าสุด (ใช้กับ `recheck-migrate` เท่านั้น) |
-| `--duplicate-mode` | วิธีจัดการไฟล์ซ้ำ: `replace` (ทับไฟล์เดิม, ค่า default), `version` (เก็บของเดิมไว้ ตั้งไฟล์ใหม่เป็นเวอร์ชันใหม่), `copy` (สร้างเป็นไฟล์สำเนาแยก) |
-| `--send-alerts` | ส่งแจ้งเตือนผ่านช่องทางที่ตั้งไว้ใน `migrate alert` เมื่องานเสร็จ |
-| `--alert-id` | ระบุ alert ที่ต้องการใช้ส่งแจ้งเตือน (ใช้คู่กับ `--send-alerts`) |
+| `D:\Data` | อัปโฟลเดอร์นี้ |
+| `D:\Data\|Branch\Data` | ส่วนหลัง `\|` คือโฟลเดอร์ที่จะวางนำหน้าบน OneBox |
+| `D:\` | ทั้งไดรฟ์ |
+| `\\server\share\Scan` | ไดรฟ์ network ใส่เป็น UNC ได้เลย ไม่ต้อง map |
+| `E:\Department\*` | แยกทำทีละโฟลเดอร์ย่อยชั้นแรก (ไฟล์ที่อยู่ตรงใน `E:\Department` จะไม่ถูกอัป) |
 
-**รูปแบบ pattern (`-p`):**
+ปลายทางบน OneBox คือ **โฟลเดอร์นำหน้า + path ต้นทางที่ตัดอักษรไดรฟ์ (หรือ `\\server\share`) ออก** เช่น `D:\Data\HR` กับโฟลเดอร์นำหน้า `Branch` จะได้ `Branch/Data/HR`
 
-- **`migrate`** — อัปโหลดไฟล์ครั้งแรก ถ้า `--thread` = 0 จะอัปโหลดทีละไฟล์ตรงไปเซิร์ฟเวอร์ ถ้าตั้ง thread มากกว่า 0 จะแบ่งไฟล์เป็น chunk ขนาด 1GB อัปโหลดพร้อมกันสูงสุด 3 chunk ต่อไฟล์ และ retry อัตโนมัติถ้าเจอปัญหาชั่วคราว (error 429) แต่จะหยุดทันทีถ้าเจอ error 4xx อื่นๆ ที่ถือว่าแก้ไม่ได้
-- **`recheck-migrate`** — ใช้ตรวจสอบและซ่อมข้อมูลหลัง migrate ไปแล้ว โดยเทียบไฟล์/โฟลเดอร์ในเครื่องกับบนเซิร์ฟเวอร์ทีละโฟลเดอร์ สร้างโฟลเดอร์ที่ขาดหายไปใหม่ อัปโหลดไฟล์ที่ขาดหรือมีการแก้ไขซ้ำ แล้วอัปเดตยอดพื้นที่จัดเก็บของบัญชีหลังทำเสร็จ เหมาะใช้รันซ้ำเพื่อยืนยันว่าข้อมูลครบ ผลลัพธ์แสดงเป็นภาษาไทย (`📤 ส่งเช็คโฟลเดอร์`, `✅`, `❌`) พร้อมสรุปผลผ่าน Discord
-- **`master-report`** — ออกรายงานสรุปข้อมูล
-- **`save-file`** — pattern สำหรับทดสอบระบบ (สร้างไฟล์ทดสอบขึ้นมาอัปโหลด ไม่ใช้ไฟล์จริง)
+### 2. อัปโหลดครั้งแรก — `migrate.bat`
 
-**ตัวอย่างการใช้งาน:**
+> ⚠️ ใช้กับโฟลเดอร์ที่**ยังไม่เคยขึ้น OneBox** เท่านั้น ถ้ามีผู้ใช้ทำงานกับโฟลเดอร์นั้นบน OneBox แล้ว การรัน migrate ซ้ำอาจ**ลบไฟล์บน OneBox ถาวร** แล้วอัปไฟล์จากเครื่องแทน ให้ใช้ `recheck.bat`
 
-อัปโหลดโฟลเดอร์แบบ single-thread:
+### 3. รอบปกติ — `recheck.bat`
+
+อัปเฉพาะไฟล์ใหม่และไฟล์ที่แก้ไข ไฟล์เดิมบน OneBox ถูกเก็บเป็นเวอร์ชันก่อนหน้า ไฟล์ที่มีเฉพาะบน OneBox ไม่ถูกแตะต้อง
+
+> ⚠️ recheck ยึดไฟล์ในเครื่องเป็นหลัก เมื่อผู้ใช้ย้ายไปทำงานบน OneBox แล้ว ให้**หยุดรัน** ไม่งั้นไฟล์เก่าในเครื่องอาจขึ้นไปเป็นเวอร์ชันปัจจุบัน
+
+### 4. ตรวจสอบ — `verify.bat`
+
+ไม่อัปโหลด ไม่สร้างโฟลเดอร์ ผลเป็นไฟล์ CSV ใน `logs\verify_<วันเวลา>\`
+
+### ผลการทำงานและ log
+
+- log อยู่ใน `logs\` ชื่อ `<โหมด>_<วันเวลา>.log`
+- หน้าจอแสดง `=== โฟลเดอร์ ===` แล้วเงียบจนกว่าโฟลเดอร์นั้นจะเสร็จ (`done` หรือ `FAILED`) เพราะรายละเอียดถูกเขียนลง log
+- ดูความคืบหน้าแบบสดด้วย PowerShell:
+  ```
+  Get-ChildItem .\logs\*.log | Sort LastWriteTime | Select -Last 1 | Get-Content -Wait -Tail 20
+  ```
+- อย่าคลิกในหน้าต่าง Command Prompt ขณะรัน (ดู [Troubleshooting](#ปัญหาที่พบบ่อย-troubleshooting))
+- หลังอัปครั้งแรกแล้ว **ไม่ควรเปลี่ยนวิธีเขียน path เดิม** ใน `folders.txt` (เช่นจาก `M:\` เป็น UNC) เพราะ recheck จำประวัติตาม path ถ้าเปลี่ยนจะต้องตรวจใหม่ทั้งหมด
+
+
+## ตั้งให้รันอัตโนมัติ (Task Scheduler)
+
+1. Create Task → แท็บ **General**: ใช้ **ผู้ใช้ Windows คนเดียวกับที่ login โปรแกรมไว้** เลือก `Run whether user is logged on or not`
+2. แท็บ **Triggers**: ตั้งเวลาที่ต้องการ
+3. แท็บ **Actions**: Program = path ของ `recheck.bat`, Arguments = `/quiet`
+4. แท็บ **Settings**: `If the task is already running` → **Do not start a new instance** และไม่ต้องติ๊ก `Stop the task if it runs longer than`
+
+> task แบบไม่ต้อง login จะมองไม่เห็นไดรฟ์ที่ผู้ใช้ map ไว้ ให้ใส่ path แบบ `\\server\share` ใน `folders.txt`
+
+
+## คำสั่ง push
+
+ใช้เมื่อต้องการกำหนดค่าเองมากกว่าไฟล์ .bat
+
 ```
-migrate push -p migrate --path "D:\data" --log-file "D:\log\upload.log"
+migrate push -p <pattern> --path <โฟลเดอร์> --chunk-dir <โฟลเดอร์ชั่วคราว> [flags]
 ```
 
-อัปโหลดแบบ multi-thread (เร็วกว่า เหมาะกับไฟล์ใหญ่/จำนวนมาก):
+> ถ้า path ลงท้ายด้วย `\` และอยู่ในเครื่องหมายคำพูด ต้องเขียนสองตัว เช่น `--path="D:\\"`
+
+### pattern
+
+| pattern | ทำอะไร |
+|---|---|
+| `migrate` | อัปโหลดครั้งแรก ตรวจซ้ำจากชื่อไฟล์และเวลาแก้ไข |
+| `recheck-migrate` | เทียบไฟล์ในเครื่องกับ OneBox ด้วย md5 ทีละโฟลเดอร์ สร้างโฟลเดอร์ที่ขาด อัปไฟล์ที่ขาดหรือเปลี่ยน |
+| `recover-migrate` | ดาวน์โหลดจาก OneBox ลงเครื่อง (ทางเดียว ไม่ลบไฟล์ในเครื่อง) |
+
+### flags
+
+| Flag | ค่าเริ่มต้น | คำอธิบาย |
+|---|---|---|
+| `-p, --pattern` | — | **(จำเป็น)** ตามตารางข้างบน |
+| `--path` | — | โฟลเดอร์ต้นทาง (หรือปลายทางในเครื่องสำหรับ `recover-migrate`) |
+| `--chunk-dir` | — | **(จำเป็นสำหรับการอัปโหลด)** โฟลเดอร์เก็บไฟล์ชั่วคราว ต้องมีพื้นที่ว่างพอ ไฟล์ใหญ่ใช้ได้หลาย GB ต่อ thread |
+| `--thread` | 0 | จำนวนไฟล์ที่ทำพร้อมกัน (migrate: 0 = 10) ลดลงถ้าพื้นที่หรือ RAM จำกัด |
+| `--dest-prefix` | — | โฟลเดอร์ที่วางนำหน้าปลายทางบน OneBox |
+| `--box-path` | — | กำหนดโฟลเดอร์บน OneBox ที่ตรงกับ `--path` โดยตรง (`/` = ระดับบนสุด) |
+| `--department-name` | — | ทำงานภายใต้โฟลเดอร์ของแผนกบน OneBox |
+| `--duplicate-mode` | `replace` | recheck: `replace` \| `version` \| `copy` — recover: `replace` \| `copy` |
+| `--check-mtime` | ปิด | recheck: ข้ามไฟล์ที่เวลาแก้ไขและขนาดตรงกับประวัติในเครื่อง เร็วขึ้นมาก |
+| `--folder-workers` | 3 | recheck: จำนวนโฟลเดอร์ที่ตรวจพร้อมกัน ลดลงถ้าไดรฟ์ network ช้า |
+| `--days` | 0 | recheck: เฉพาะไฟล์ที่แก้ไขใน N วัน (ไฟล์ที่ copy เข้ามาใหม่แต่เวลาแก้ไขเก่าจะไม่ถูกตรวจ) |
+| `--verify-report` | — | recheck: ตรวจอย่างเดียว เขียนผลเป็น CSV ที่ระบุ |
+| `--watchdog-minutes` | 10 | ถ้าไม่มีความคืบหน้านานเท่านี้ จะบันทึกสถานะการทำงานลง log |
+| `--stall-abort-minutes` | 30 | ถ้าไม่มีความคืบหน้านานเท่านี้ จะหยุดโปรแกรม (0 = ปิด) |
+| `--push-log` | ปิด | ส่งสรุปผลของรอบไปบันทึกที่ log server |
+| `--db-path` | — | ใช้ database คนละไฟล์จากค่าเริ่มต้น |
+
+### duplicate-mode
+
+| ค่า | recheck-migrate | recover-migrate |
+|---|---|---|
+| `replace` | ไฟล์บนเครื่องเป็นตัวปัจจุบัน ของเดิมบน OneBox ถูกย้ายไปสำรอง | **เขียนทับไฟล์ในเครื่อง** |
+| `version` | เก็บเป็นเวอร์ชันใหม่ของไฟล์เดิม (แนะนำ) | ใช้ไม่ได้ |
+| `copy` | สร้างไฟล์สำเนาแยก | เก็บไฟล์ในเครื่องไว้ ดาวน์โหลดเป็นชื่อต่อท้ายวันเวลา |
+
+### ตัวอย่าง
+
+อัปครั้งแรก:
 ```
-migrate push -p migrate --path "D:\data" --thread 4 --chunk-dir "D:\chunk-tmp" --log-file "D:\log\upload.log"
+migrate push -p migrate --path="D:\data" --chunk-dir="D:\chunk" --thread=5
 ```
 
-ตรวจสอบ/ซ่อมข้อมูลหลัง migrate โดยดูเฉพาะไฟล์ที่แก้ไขใน 7 วันล่าสุด และเก็บไฟล์เดิมไว้เป็นเวอร์ชัน:
+รอบปกติ:
 ```
-migrate push -p recheck-migrate --path "D:\data" --days 7 --duplicate-mode version --send-alerts --alert-id line1
+migrate push -p recheck-migrate --path="D:\data" --chunk-dir="D:\chunk" --duplicate-mode=version --check-mtime
 ```
 
-### migrate clear-log
+ตรวจเต็มรูปแบบ (ไม่ใส่ `--check-mtime`) ควรรันเป็นระยะ เพราะโหมดเร็วจะไม่เห็นกรณีโฟลเดอร์หรือไฟล์ถูกลบบน OneBox
 
-ล้างประวัติการ upload ที่เก็บไว้ใน database ของโปรแกรม (ไม่กระทบไฟล์บน OneBox)
+ตรวจอย่างเดียว ออกรายงาน:
+```
+migrate push -p recheck-migrate --path="D:\data" --chunk-dir="D:\chunk" --verify-report="D:\report\data.csv"
+```
+
+ดาวน์โหลดจาก OneBox:
+```
+migrate push -p recover-migrate --path="E:\backup\data" --box-path="data" --duplicate-mode=copy --thread=5
+```
+
+> `recover-migrate` ค่าเริ่มต้นคือ `replace` ซึ่งเขียนทับไฟล์ในเครื่อง ถ้าไม่แน่ใจให้ใส่ `--duplicate-mode=copy`
+
+### สถานะในรายงาน verify
+
+| status | ความหมาย |
+|---|---|
+| `OK` | มีบน OneBox และเนื้อหาตรงกัน |
+| `OK_UNCHANGED` | (เมื่อใช้ `--check-mtime`) ไฟล์ไม่เปลี่ยนตั้งแต่อัปสำเร็จ อิงประวัติในเครื่อง ไม่ได้ถาม OneBox |
+| `MISSING_OR_DIFFERENT` | ไม่มีบน OneBox หรือเนื้อหาไม่ตรง (รวมกรณีมีผู้แก้ไขไฟล์บน OneBox) |
+| `FOLDER_MISSING` | ไม่พบโฟลเดอร์บน OneBox |
+| `UNREADABLE` | อ่านไฟล์หรือโฟลเดอร์ในเครื่องไม่ได้ |
+| `CHECK_ERROR` | ตรวจกับ server ไม่สำเร็จ |
+| `SKIPPED` | ไฟล์ระบบที่ไม่อัปโหลด เช่น `Thumbs.db` |
+
+
+## คำสั่งอื่น
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `migrate version` | แสดงเวอร์ชัน เช่น `OneBox: 2.1.1 ENV: PRD` |
+| `migrate show-paths` | แสดงตำแหน่งไฟล์ database และ log ของโปรแกรม |
+| `migrate set-domain` / `migrate domain` | ตั้งค่า / แสดง domain |
+| `migrate login-token` | login ด้วย token |
+| `migrate logout` | ล้างข้อมูล session, บัญชี, alert และ domain ในเครื่อง ต้องตั้งค่าใหม่ทั้งหมด |
+| `migrate select-account` / `migrate account-info` | เลือก / ดูบัญชีและพื้นที่จัดเก็บ |
+| `migrate test-network` | ตรวจการเชื่อมต่อ |
+| `migrate alert` | ตั้งค่าการแจ้งเตือนทางอีเมล |
+| `migrate clear-log` | ล้างประวัติในเครื่อง (ไม่กระทบไฟล์บน OneBox) |
+
+### clear-log
 
 ```
-migrate clear-log --files
-migrate clear-log --folders
 migrate clear-log --files --folders --path "D:\data"
 ```
 
 | Flag | คำอธิบาย |
 |---|---|
-| `--files` | ล้างประวัติ log ระดับไฟล์ |
-| `--folders` | ล้างประวัติ log ระดับโฟลเดอร์ |
-| `--db-path` | ระบุ database คนละไฟล์จาก default |
-| `--path` | กรองล้างเฉพาะรายการที่ path ตรงกับคำที่ระบุ |
+| `--files` | ประวัติอัปโหลดระดับไฟล์ |
+| `--folders` | ประวัติการสร้างโฟลเดอร์ |
+| `--recover` | ประวัติการดาวน์โหลด |
+| `--path` | ล้างเฉพาะรายการที่ตรงกับ path ที่ระบุ |
+| `--dest-prefix` | ต้องใส่ค่าเดียวกับตอนอัป ถ้าจะล้างประวัติโฟลเดอร์ตาม `--path` |
+| `--db-path` | ใช้ database คนละไฟล์ |
 
-ต้องระบุ `--files` หรือ `--folders` อย่างน้อยหนึ่งอัน ไม่งั้นโปรแกรมจะแจ้ง error
+ต้องระบุ `--files`, `--folders` หรือ `--recover` อย่างน้อยหนึ่งอย่าง
 
 
-## การแจ้งเตือน (Alert)
+## การแจ้งเตือนทางอีเมล (Alert)
 
-ตั้งค่าให้โปรแกรมส่งแจ้งเตือนผ่าน LINE Notify หรือ Webhook เมื่อ `migrate push` ทำงานเสร็จ (ใช้ร่วมกับ flag `--send-alerts --alert-id <id>`)
+เมื่อตั้งค่าไว้ โปรแกรมจะส่งอีเมลสรุปผลหลังรัน `recheck-migrate` (ต้องตั้ง domain ก่อน)
 
 ```
-migrate alert --set      # ตั้งค่าช่องทางแจ้งเตือนใหม่
-migrate alert --list     # ดูรายการที่ตั้งไว้ทั้งหมด
-migrate alert --rm <id>  # ลบช่องทางแจ้งเตือนตาม id
+migrate alert --set      # เพิ่มช่องทางแจ้งเตือน (Email)
+migrate alert --list     # ดูรายการ
+migrate alert --rm <id>  # ลบตาม id
 ```
-
-ตอนตั้งค่า (`--set`) โปรแกรมจะถามช่องทาง (LINE Notify หรือ Webhook) และให้ตั้งชื่อ `alert_id` เพื่ออ้างอิงตอนใช้งาน โดย `alert_id` ต้องเป็นตัวอักษร/ตัวเลข/ขีดกลาง/ขีดล่างเท่านั้น (`a-z A-Z 0-9 - _`) และห้ามซ้ำกับที่มีอยู่แล้ว
 
 
 ## ปัญหาที่พบบ่อย (Troubleshooting)
 
-| ข้อความ error | สาเหตุ / วิธีแก้ |
+| อาการ / ข้อความ | สาเหตุ / วิธีแก้ |
 |---|---|
 | `Please login.` | ยังไม่ได้ login รัน `migrate login-token` |
-| `Please Select Account.` | ยังไม่ได้เลือกบัญชี รัน `migrate select-account` |
-| `No Business` | บัญชีที่ login ไม่มีสิทธิ์ธุรกิจ (business) ที่ใช้งานได้ |
-| `ChunkDir Not Set` | ตั้ง `--thread` มากกว่า 0 แต่ลืมใส่ `--chunk-dir` |
-| `presigned URL is empty — server did not return upload URL` | เซิร์ฟเวอร์ไม่ส่ง URL สำหรับอัปโหลดกลับมา มักเกิดจากปัญหาฝั่งเซิร์ฟเวอร์ ลอง `migrate test-network` ตรวจการเชื่อมต่อ |
-| `S3 upload HTTP %d: %s` | อัปโหลดไฟล์ไป storage ไม่สำเร็จ ดูรหัส HTTP ประกอบ |
-| `Invalid --duplicate-mode "%v". Use: replace \| version \| copy` | ใส่ค่า `--duplicate-mode` ผิด ต้องเป็น `replace`, `version` หรือ `copy` เท่านั้น |
-| `received non-200 response code: %d` | เจอตอนรัน `test-network` แสดงว่า endpoint นั้นตอบกลับผิดปกติ |
-| `ไฟล์ไม่ซ้ำ อัปโหลดได้เลย` | ข้อความจากเซิร์ฟเวอร์ ยืนยันว่าไฟล์นี้ยังไม่เคยอัปโหลด สามารถอัปโหลดต่อได้ปกติ |
-| `ไฟล์นี้ถูกอัปโหลดแล้ว` | ไฟล์นี้มีอยู่แล้วบน OneBox ระบบจะจัดการตาม `--duplicate-mode` ที่ตั้งไว้ |
+| `Please Select Account.` | ยังไม่ได้เลือกบัญชี หรือ task รันด้วยผู้ใช้ Windows คนละคนกับที่ login ไว้ |
+| `No Business` | บัญชีที่เลือกไม่มี business ที่ใช้งานได้ |
+| `ChunkDir Not Set` | ไม่ได้ใส่ `--chunk-dir` |
+| `Access is denied` | ผู้ใช้ที่รันไม่มีสิทธิ์เปิดไฟล์หรือโฟลเดอร์ ให้สิทธิ์แล้วรอบถัดไปจะอัปเอง |
+| `being used by another process` | มีโปรแกรมเปิดไฟล์อยู่ ไฟล์ชื่อขึ้นต้นด้วย `~$` เป็นไฟล์ชั่วคราวของ Office ไม่ต้องสนใจ |
+| `The semaphore timeout period has expired` / `network name is no longer available` | เครื่องติดต่อไดรฟ์ network ไม่ทันหรือหลุด ตรวจเครือข่ายและเครื่องแชร์ไฟล์ ลด `--folder-workers` |
+| `no such host` / `connection attempt failed` | เครื่องต่ออินเทอร์เน็ตหรือ DNS ไม่ได้ รัน `migrate test-network` |
+| `There is not enough space on the disk` | พื้นที่ของ `--chunk-dir` ไม่พอ ล้างไฟล์ `chunk*` ที่ค้าง (ตอนไม่มีโปรแกรมรัน) หรือลด `--thread` |
+| `Incorrect function` ตอนอ่านไฟล์ | ตรวจว่าชื่อไฟล์ลงท้ายด้วยจุดหรือไม่ ถ้าใช่ให้เปลี่ยนชื่อ |
+| `filename too long` | ชื่อไฟล์เกิน 255 ตัวอักษร เปลี่ยนชื่อให้สั้นลง |
+| `unknown flag` | ใช้ `migrate.exe` เวอร์ชันเก่า ดาวน์โหลดเวอร์ชันล่าสุด |
+| `lock file exists` (recover) | รอบก่อนหยุดกลางคันหรือมีรอบอื่นรันอยู่ ถ้าไม่มี ให้ลบ `.recovermigrate.lock` ในโฟลเดอร์ปลายทาง |
+| `watchdog abort: no progress` | ไม่มีความคืบหน้านานเกินกำหนด ดู log ว่าค้างที่โฟลเดอร์ไหน |
+| หน้าต่างค้าง ชื่อหน้าต่างขึ้น `Select` | คลิกในหน้าต่าง Command Prompt ทำให้โปรแกรมหยุดรอ กด `Esc` หรือ `Enter` |
 
-หากเจอปัญหาอื่นนอกเหนือจากนี้ ให้ตรวจสอบไฟล์ log (ดู path ด้วย `migrate show-paths`) และแนบ log ให้ทีมสนับสนุนช่วยตรวจสอบ
+หากเจอปัญหาอื่น ให้ตรวจไฟล์ log (ดูตำแหน่งด้วย `migrate show-paths`) และแนบ log ให้ทีมสนับสนุน
