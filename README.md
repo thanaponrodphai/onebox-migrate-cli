@@ -23,11 +23,16 @@ OneBox Migrate CLI เป็น command-line tool ที่ออกแบบม
 
 สำหรับผู้ใช้งาน OneBox ทั้ง STD และ Dedicated
 
-[คลิกเพื่อดาวน์โหลด migrate_cli.zip](https://github.com/thanaponrodphai/onebox-migrate-cli/releases/download/v2.1.1/migrate_cli.zip)
+| ต้องการ | ดาวน์โหลด |
+|---|---|
+| อัปไฟล์จากเครื่องขึ้น OneBox | [migrate_cli.zip](https://github.com/thanaponrodphai/onebox-migrate-cli/releases/download/v2.1.1/migrate_cli.zip) |
+| ดึงไฟล์จาก OneBox ลงเครื่อง | [recover_cli.zip](https://github.com/thanaponrodphai/onebox-migrate-cli/releases/download/v2.1.1/recover_cli.zip) |
 
 ### 2. แตกไฟล์
 
-แตก zip ไว้ในโฟลเดอร์ที่ต้องการ (ควรเป็นไดรฟ์ในเครื่องที่มีพื้นที่ว่าง เช่น `D:\onebox-migrate`) ใน zip มี:
+แตก zip ไว้ในโฟลเดอร์ที่ต้องการ (ควรเป็นไดรฟ์ในเครื่องที่มีพื้นที่ว่าง เช่น `D:\onebox-migrate`)
+
+`migrate_cli.zip`
 
 | ไฟล์ | ใช้ทำอะไร |
 |---|---|
@@ -36,7 +41,16 @@ OneBox Migrate CLI เป็น command-line tool ที่ออกแบบม
 | `migrate.bat` | อัปโหลดครั้งแรก |
 | `recheck.bat` | รอบปกติ อัปไฟล์ใหม่และไฟล์ที่แก้ไข |
 | `verify.bat` | ตรวจสอบอย่างเดียว ออกรายงาน CSV ไม่อัปโหลด |
-| `onebox-run.bat` | ตัวกลางที่ 3 ไฟล์ข้างบนเรียกใช้ ไม่ต้องแก้ |
+| `onebox-run.bat` | ตัวกลางที่ bat ข้างบนเรียกใช้ ไม่ต้องแก้ |
+
+`recover_cli.zip`
+
+| ไฟล์ | ใช้ทำอะไร |
+|---|---|
+| `migrate.exe` | ตัวโปรแกรม |
+| `recover.txt` | **ไฟล์ที่ต้องแก้** ใส่โฟลเดอร์ในเครื่องและโฟลเดอร์บน OneBox |
+| `recover.bat` | ดึงไฟล์จาก OneBox ลงเครื่อง ตาม `recover.txt` |
+| `onebox-run.bat` | ตัวกลางที่ `recover.bat` เรียกใช้ ไม่ต้องแก้ |
 
 ไฟล์ทั้งหมดต้องอยู่โฟลเดอร์เดียวกัน
 
@@ -89,7 +103,7 @@ migrate test-network
 ```
 D:\Data
 D:\Data|Branch\Data
-D:\
+D:\|Scan
 \\server\share\Scan|Branch\Scan
 E:\Department\*|Branch\Department
 ```
@@ -98,11 +112,13 @@ E:\Department\*|Branch\Department
 |---|---|
 | `D:\Data` | อัปโฟลเดอร์นี้ |
 | `D:\Data\|Branch\Data` | ส่วนหลัง `\|` คือโฟลเดอร์ที่จะวางนำหน้าบน OneBox |
-| `D:\` | ทั้งไดรฟ์ |
+| `D:\\|Scan` | ทั้งไดรฟ์ **ต้องใส่โฟลเดอร์นำหน้าเสมอ** ถ้าไม่ใส่บรรทัดนั้นจะถูกข้าม (`SKIPPED`) |
 | `\\server\share\Scan` | ไดรฟ์ network ใส่เป็น UNC ได้เลย ไม่ต้อง map |
 | `E:\Department\*` | แยกทำทีละโฟลเดอร์ย่อยชั้นแรก (ไฟล์ที่อยู่ตรงใน `E:\Department` จะไม่ถูกอัป) |
 
 ปลายทางบน OneBox คือ **โฟลเดอร์นำหน้า + path ต้นทางที่ตัดอักษรไดรฟ์ (หรือ `\\server\share`) ออก** เช่น `D:\Data\HR` กับโฟลเดอร์นำหน้า `Branch` จะได้ `Branch/Data/HR`
+
+ห้ามเว้นวรรครอบ `|` และใช้โฟลเดอร์นำหน้าเดิมตลอด ถ้าเปลี่ยนจะถือเป็นปลายทางใหม่และอัปซ้ำ
 
 ### 2. อัปโหลดครั้งแรก — `migrate.bat`
 
@@ -117,6 +133,30 @@ E:\Department\*|Branch\Department
 ### 4. ตรวจสอบ — `verify.bat`
 
 ไม่อัปโหลด ไม่สร้างโฟลเดอร์ ผลเป็นไฟล์ CSV ใน `logs\verify_<วันเวลา>\`
+
+### 5. ดึงไฟล์จาก OneBox ลงเครื่อง — `recover.bat`
+
+ใช้ไฟล์ตั้งค่าแยกคือ `recover.txt` บรรทัดละ 1 โฟลเดอร์ รูปแบบ `โฟลเดอร์ในเครื่อง|โฟลเดอร์บน OneBox` ต้องมีทั้งสองฝั่ง
+
+```
+D:\Backup\Scan|Branch\Scan
+E:\|Branch
+```
+
+| รูปแบบ | ความหมาย |
+|---|---|
+| `D:\Backup\Scan\|Branch\Scan` | ดึง `Branch/Scan` บน OneBox ลง `D:\Backup\Scan` |
+| `E:\\|Branch` | ดึงทั้ง `Branch` ลงไดรฟ์ `E:` |
+| `E:\OneBox-All\|/` | ดึงทุกอย่างบน OneBox ของบัญชีนี้ (`/` = ระดับบนสุด) ดูให้แน่ว่าไดรฟ์ปลายทางมีพื้นที่พอ |
+
+- ไฟล์ที่ในเครื่องไม่มี → ดาวน์โหลดลงมา
+- ไฟล์ที่มีอยู่แล้วแต่ไม่ตรงกับ OneBox → **เขียนทับ**ด้วยไฟล์จาก OneBox
+- ไม่ลบไฟล์ในเครื่อง และไม่แก้อะไรบน OneBox
+- ไดรฟ์ปลายทางไม่มี (เช่น external ไม่ได้เสียบ) → บรรทัดนั้นถูกข้าม
+- บรรทัดที่ไม่มีโฟลเดอร์ OneBox → ถูกข้าม กันดึงทั้งบัญชีลงมาโดยไม่ตั้งใจ
+- รูปแบบ `*` ใช้ไม่ได้ใน `recover.txt`
+
+> ⚠️ ถ้ายังมีคนแก้ไฟล์ในเครื่องอยู่ การดึงลงจะเขียนทับงานนั้น และห้ามตั้ง `recheck.bat` กับ `recover.bat` บนโฟลเดอร์เดียวกัน
 
 ### ผลการทำงานและ log
 
